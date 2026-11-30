@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sensory Spaces · Live Demo | Safe Creatives</title>
+  <meta name="description" content="Try Sensory Spaces: one panel per room for lights, power and remotes — touch, voice or app." />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="sensory-spaces-demo.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Safe Creatives</span>
+      <h1>Sensory Spaces <em>· live demo</em></h1>
+    </div>
+    <div class="top-controls">
+      <div class="seg" id="timeOfDay" role="group" aria-label="Time of day">
+        <button data-tod="day">Day</button>
+        <button data-tod="evening">Evening</button>
+        <button data-tod="night" class="on">Night</button>
+      </div>
+      <div class="load" title="Live power draw across every metered circuit">
+        <span class="load-label">Live load</span>
+        <span class="load-val" id="liveLoad">0.00 kW</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="home-scenes" aria-label="Whole-home modes">
+    <span class="hs-label">Whole home</span>
+    <button data-scene="morning">Good morning</button>
+    <button data-scene="welcome">Welcome home</button>
+    <button data-scene="away">Away</button>
+    <button data-scene="night">Good night</button>
+    <button data-scene="alloff">All off</button>
+  </section>
+
+  <main class="stage">
+    <div class="plan-wrap">
+      <svg id="plan" viewBox="0 0 1577 2000" role="img" aria-label="Apartment floor plan with live lighting and appliances"></svg>
+      <p class="plan-hint">Tap a room to walk up to its panel. Tap a light or appliance on the plan to switch it.</p>
+    </div>
+
+    <aside class="panel-col">
+      <div class="room-tabs" id="roomTabs" role="tablist" aria-label="Room panels"></div>
+      <div class="bezel">
+        <div class="screen" id="screen">
+          <div class="scr-head">
+            <div>
+              <div class="scr-room" id="scrRoom">Living room</div>
+              <div class="scr-meta"><span id="scrClock">--:--</span> · <span id="scrTemp">30°</span> inside</div>
+            </div>
+            <button class="sos" id="sosBtn" title="SOS — alerts family and the security desk">SOS</button>
+          </div>
+          <div class="scr-scenes" id="scrScenes"></div>
+          <div class="tiles" id="tiles"></div>
+          <div class="assistant">
+            <div class="bubble" id="bubble" hidden></div>
+            <form class="ask" id="askForm" autocomplete="off">
+              <button type="button" class="mic" id="micBtn" title="Speak to the room" aria-label="Speak">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+              </button>
+              <input id="askInput" placeholder="Say or type — “I’m feeling cold”" aria-label="Ask the room" />
+            </form>
+            <div class="try" id="tryChips">
+              <button>I'm feeling cold</button>
+              <button>Movie time</button>
+              <button>Dim the lights</button>
+              <button>I'm going to sleep</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="panel-note">This is the screen on the wall of every room — the phone app shows the same thing.</p>
+    </aside>
+  </main>
+
+  <section class="hood">
+    <details id="hoodDetails">
+      <summary>Under the hood <span>— the messages between the panel, the home controller and each module</span></summary>
+      <ol class="log" id="log"></ol>
+    </details>
+  </section>
+
+  <div class="sos-modal" id="sosModal" hidden>
+    <div class="sos-card" role="alertdialog" aria-labelledby="sosTitle">
+      <div class="sos-pulse"></div>
+      <h2 id="sosTitle">SOS sent</h2>
+      <p>Family members and the building's security desk have been alerted with the flat number and room. Lights are up at full and the front door is unlocked for responders.</p>
+      <button id="sosCancel">Cancel — I'm safe</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script src="sensory-spaces-demo.js"></script>
+</body>
+</html>

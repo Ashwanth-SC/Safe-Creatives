@@ -7,3 +7,9 @@
 [build]
   publish = "public"
   command = ""
+
+# Sensory Spaces interactive demo — short, shareable link.
+[[redirects]]
+  from = "/sensory-spaces-demo"
+  to = "/sensory-spaces-demo.html"
+  status = 200
