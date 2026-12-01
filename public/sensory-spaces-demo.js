@@ -608,7 +608,9 @@
   function say(text, heard) {
     bubble.hidden = false;
     bubble.innerHTML = (heard ? `<span class="you">“${escapeHtml(heard)}”</span>` : '') + escapeHtml(text);
-    if ('speechSynthesis' in window && speakReplies) {
+    if (!speakReplies) return;
+    if (rt.tts) { rt.tts.speak(text).catch(() => {}); return; }
+    if ('speechSynthesis' in window) {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-IN'; u.rate = 1.02;
@@ -616,6 +618,17 @@
     }
   }
   let speakReplies = false;
+
+  /* Runtime hooks. On a Claude-hosted copy of this page, claude.use() offers
+   * Claude itself (sample), dictation and a speaking voice; on the website the
+   * assistant goes through the Supabase edge function instead (window.sb). */
+  const rt = { sample: null, dictation: null, tts: null };
+  if (window.claude && typeof window.claude.use === 'function') {
+    for (const k of ['sample', 'dictation', 'tts']) {
+      window.claude.use(k).then(v => { rt[k] = v; }).catch(() => {});
+    }
+  }
+  const hasRemote = () => !!(rt.sample || window.sb);
   const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const ROOM_WORDS = [
@@ -632,9 +645,9 @@
     // multi-part — or anything the quick parser doesn't know — goes to Claude.
     const emergency = /\b(sos|emergency|help me|i fell|fallen)\b/.test(q);
     const complex = q.split(/\s+/).length > 7 || /\b(and|but|then|also|while|because)\b/.test(q);
-    if (!emergency && complex && window.sb) return askClaude(text);
+    if (!emergency && complex && hasRemote()) return askClaude(text);
     if (handleLocal(text, q)) return;
-    if (window.sb) return askClaude(text);
+    if (hasRemote()) return askClaude(text);
     say("I didn't catch that one — try “I'm feeling cold” or “movie time”.", text);
   }
 
@@ -722,19 +735,48 @@
     const devices = DEVICES.map(d => ({ id: d.id, room: PANELS[d.panel].name, type: d.type, name: d.name, state: ctl.state[d.id] }));
     log('out', 'home/assistant/ask', { text, room: activePanel });
     try {
-      const { data, error } = await window.sb.functions.invoke('sensory-assistant', {
-        body: { text, room: PANELS[activePanel].name, tod, devices },
-      });
-      if (error || !data || data.error) throw new Error((data && data.error) || (error && error.message) || 'no answer');
+      let data;
+      if (rt.sample) {
+        data = await rt.sample.json(assistantPrompt(text, devices), { modelTier: 'quick' });
+        if (!data || typeof data !== 'object') throw new Error('no answer');
+        data.model = 'claude (in-page)';
+      } else {
+        const res = await window.sb.functions.invoke('sensory-assistant', {
+          body: { text, room: PANELS[activePanel].name, tod, devices },
+        });
+        data = res.data;
+        if (res.error || !data || data.error) throw new Error((data && data.error) || (res.error && res.error.message) || 'no answer');
+      }
       log('in', 'home/assistant/plan', { model: data.model, scene: data.scene, sos: data.sos, actions: (data.actions || []).length });
       applyPlan(data);
       say(data.reply || 'Done.', text);
     } catch (e) {
       console.warn('assistant', e);
+      if (e && e.code === 'not_granted') rt.sample = null; // viewer declined: stop asking
       say("The assistant isn't reachable right now — try a direct command like “lights off” or “movie time”.", text);
     } finally {
       thinking = false;
     }
+  }
+
+  // Same brief as the edge function's system prompt (supabase/functions/sensory-assistant).
+  function assistantPrompt(text, devices) {
+    const home = devices.map(d => `${d.id} | ${d.room} | ${d.type} | ${d.name} | ${JSON.stringify(d.state)}`).join('\n');
+    return `You are the voice assistant built into a Sensory Spaces home in Chennai, India — a smart apartment where every room has a wall panel instead of switches. You hear the resident through the panel of the room they are standing in.
+
+Decide what to change and answer with ONLY a JSON object of this shape:
+{"reply": string, "scene": string|null, "sos": boolean, "actions": [{"device": id, "on": bool|null, "level": int|null, "ct": "warm"|"neutral"|"cool"|null, "speed": int|null, "temp": int|null, "open": bool|null, "locked": bool|null}]}
+- actions: set only the fields you change, others null. light: on, level 5-100, ct (only lights whose state has ct); fan: on, speed 1-5; ac: on, temp 16-30; tv/geyser/switch: on; curtains: open; lock: locked. Never act on type "fixed".
+- scene: one of relax, read, sleep, movie, entertain, bright, dinner, cook, cleanup, home:morning, home:welcome, home:away, home:night, home:alloff — only when it matches exactly what was asked; otherwise null.
+- sos: true only for a real emergency (a fall, feeling unwell, an intruder, fire, "help").
+- reply: one or two short, warm spoken sentences saying what you did. No markdown, emoji or device ids. If nothing should change, say so and leave actions empty.
+Prefer the current room unless another is named. Cooling means the AC (24-26 °C is comfortable) or the fan; sleep means dim and warm; reading means bright and neutral.
+
+Resident is at the ${PANELS[activePanel].name} panel. Time of day: ${tod}.
+Devices (id | room | type | name | state):
+${home}
+
+Resident said: "${text.slice(0, 300)}"`;
   }
 
   const clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
@@ -778,12 +820,31 @@
   // microphone (Web Speech API — Chrome/Edge/Safari)
   const micBtn = document.getElementById('micBtn');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    micBtn.title = 'Voice needs Chrome, Edge or Safari — type instead';
-    micBtn.addEventListener('click', () => { askInput.focus(); say('Voice input needs Chrome, Edge or Safari. You can type here instead.'); });
-  } else {
+  const idlePlaceholder = 'Say or type — “I’m feeling cold”';
+  let dictWired = false, dictOn = false;
+  function useDictation() {
+    const d = rt.dictation;
+    if (!dictWired) {
+      dictWired = true;
+      d.onPartial(({ text }) => { askInput.value = text; });
+      d.onFinal(({ text }) => { if (text && text.trim()) { askInput.value = ''; handle(text); } });
+      d.onState(({ state }) => {
+        dictOn = state === 'starting' || state === 'listening';
+        micBtn.classList.toggle('listening', dictOn);
+        askInput.placeholder = dictOn ? 'Listening…' : idlePlaceholder;
+      });
+    }
+    if (dictOn) { d.stop().catch(() => {}); return; }
+    speakReplies = true;
+    d.start().catch(e => {
+      if (e && e.code === 'not_granted') { rt.dictation = null; say('Microphone access was turned off — you can type instead.'); }
+    });
+  }
+  {
     let rec = null;
     micBtn.addEventListener('click', () => {
+      if (rt.dictation) return useDictation();
+      if (!SR) { askInput.focus(); say('Voice input needs Chrome, Edge or Safari. You can type here instead.'); return; }
       if (rec) { rec.stop(); return; }
       speakReplies = true;
       rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
@@ -795,7 +856,7 @@
         if (r.isFinal) { handle(r[0].transcript); askInput.value = ''; }
       };
       rec.onerror = e => { if (e.error === 'not-allowed') say('Microphone access was blocked — you can type instead.'); };
-      rec.onend = () => { rec = null; micBtn.classList.remove('listening'); askInput.placeholder = 'Say or type — “I’m feeling cold”'; };
+      rec.onend = () => { rec = null; micBtn.classList.remove('listening'); askInput.placeholder = idlePlaceholder; };
       rec.start();
     });
   }
