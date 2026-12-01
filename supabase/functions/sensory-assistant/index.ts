@@ -69,11 +69,12 @@ function rateLimited(ip: string): boolean {
   return recent.length > 12;
 }
 
-const TYPES = ["light", "fan", "ac", "tv", "curtains", "geyser", "lock", "switch", "fixed", "aroma"];
+const TYPES = ["light", "fan", "ac", "tv", "curtains", "geyser", "lock", "switch", "fixed", "aroma", "sensor"];
 const SCENES = [
-  "leisure", "sleep", "focus", "movie", "entertain", "bright", "dinner", "cook", "cleanup",
+  "leisure", "sleep", "dressing", "focus", "work", "serve", "dinner", "movie",
   "home:morning", "home:welcome", "home:away", "home:night", "home:alloff",
 ];
+const CHANNELS = ["News", "Movies", "Music", "Sports"];
 const ROOMS = ["bedroom", "living", "dining", "kitchen"];
 const SCENTS = ["jasmine", "sandalwood", "lavender", "citrus"];
 
@@ -94,7 +95,7 @@ function responseSchema(ids: string[]) {
         items: {
           type: "object",
           additionalProperties: false,
-          required: ["device", "on", "level", "ct", "speed", "temp", "open", "locked", "scent", "intensity"],
+          required: ["device", "on", "level", "ct", "speed", "temp", "open", "locked", "scent", "intensity", "channel"],
           properties: {
             device: { type: "string", enum: ids },
             on: nullable({ type: "boolean" }),
@@ -102,10 +103,11 @@ function responseSchema(ids: string[]) {
             ct: nullable({ type: "string", enum: ["warm", "neutral", "cool"] }),
             speed: nullable({ type: "integer" }),
             temp: nullable({ type: "integer" }),
-            open: nullable({ type: "boolean" }),
+            open: nullable({ type: "integer" }),
             locked: nullable({ type: "boolean" }),
             scent: nullable({ type: "string", enum: SCENTS }),
             intensity: nullable({ type: "integer" }),
+            channel: nullable({ type: "string", enum: CHANNELS }),
           },
         },
       },
@@ -118,9 +120,10 @@ const SYSTEM = `You are the voice assistant built into a Sensory Spaces home in 
 Each request comes with the live state of every device. Decide what to change and answer in the required JSON:
 - "actions": device changes. Set only the fields you are changing; leave every other field null. Fields by device type:
   light: on, level (5-100), ct (only for lights whose state has ct); fan: on, speed (1-5); ac: on, temp (16-30 °C);
-  tv / geyser / switch: on; curtains: open; lock: locked; aroma (fragrance dispenser): on, scent, intensity (1-3).
-  Never act on type "fixed" (the fridge is never switched).
-- "scene" and "room": every room has three modes — "leisure" (warm light, AC 25 °C, sandalwood), "sleep" (dark and quiet, lavender in the bedroom), "focus" (bright cool light, AC 24 °C, citrus). For a mode, set "room" to the room it applies to. Other presets: movie/entertain (living), dinner (dining), cook/cleanup (kitchen), bright (current room); "home:*" scenes cover the whole flat. Use a scene only when it matches what was asked (actions may adjust on top of it); otherwise null.
+  tv: on, channel; geyser / switch (PC system, coffee machine, sound system, plant watering, exhaust fan, chimney, washer): on;
+  curtains: open = percent open 0-100 (80% closed is 20); lock: locked; aroma (fragrance dispenser): on, scent, intensity (1-3).
+  Never act on type "fixed" (the fridge is never switched) or "sensor" (doorbell camera, gas sensor: read their state only).
+- "scene" and "room": room modes — bedroom: sleep, leisure (warm light, TV on, PC off), dressing (getting ready: dressing and bath lights, geyser, exhaust), focus (white light, PC on, AC 25 °C); living: leisure (warm light, TV on, AC 24 °C, curtains 80% closed), focus (TV off, white light, curtains open); dining: dinner, leisure; kitchen: work (white overhead + ambient lights), serve (ambient lights only). For a mode, set "room". Other presets: movie (living); "home:*" scenes cover the whole flat (morning: curtains open, bedroom AC +4 °C, news on, coffee, geyser; night: curtains close, lights fade, everything off; welcome; away; alloff). Use a scene only when it matches what was asked (actions may adjust on top of it); otherwise null.
 - "sos": true only for a real emergency (a fall, feeling unwell, an intruder, fire, "help").
 - "reply": one or two short, warm sentences saying what you did, as spoken words. No markdown, no emoji, no device ids. If nothing should change (a question, or something no device can do), say so briefly and leave actions empty.
 
