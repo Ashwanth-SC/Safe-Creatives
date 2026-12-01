@@ -169,7 +169,10 @@ button { font: inherit; cursor: pointer; }
 }
 .scr-scenes button:hover, .scr-scenes button.flash { background: var(--sand); color: var(--teal); border-color: var(--sand); }
 
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; grid-auto-flow: row dense; }
+.tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: max-content; gap: 8px; grid-auto-flow: row dense; }
+.tile { min-width: 0; }
+.ctl-break { flex-basis: 100%; height: 0; }
+.ctl-label { font-family: "DM Mono", monospace; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,250,243,.55); margin-right: 2px; }
 .tile {
   background: rgba(255,255,255,.05); border: 1px solid var(--scr-line); border-radius: 12px;
   padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; min-height: 92px;

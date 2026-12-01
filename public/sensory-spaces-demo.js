@@ -535,6 +535,9 @@
           b.addEventListener('click', () => ctl.set(d.id, { on: true, scent: k }));
           c.appendChild(b);
         }
+        // strength on its own row
+        const br = document.createElement('span'); br.className = 'ctl-break'; c.appendChild(br);
+        const lab = document.createElement('span'); lab.className = 'ctl-label'; lab.textContent = 'Strength'; c.appendChild(lab);
         for (const [i, lbl] of [[1, 'Low'], [2, 'Med'], [3, 'High']]) {
           const b = document.createElement('button'); b.className = 'chip'; b.dataset.intensity = i; b.textContent = lbl;
           b.addEventListener('click', () => ctl.set(d.id, { on: true, intensity: i }));
