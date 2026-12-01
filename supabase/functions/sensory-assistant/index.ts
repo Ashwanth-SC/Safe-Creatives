@@ -28,7 +28,9 @@
 import Anthropic from "npm:@anthropic-ai/sdk@0.136.0";
 
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-opus-5-5";
-const client = new Anthropic(); // reads ANTHROPIC_API_KEY
+// Created on first use, so a missing ANTHROPIC_API_KEY returns a clear 503
+// instead of crashing the function at startup.
+let client: Anthropic | null = null;
 
 function corsHeadersFor(req: Request): Record<string, string> {
   const configured = (Deno.env.get("SITE_ORIGIN") ?? "*")
@@ -36,11 +38,15 @@ function corsHeadersFor(req: Request): Record<string, string> {
     .map((value) => value.trim())
     .filter(Boolean);
   const requestOrigin = req.headers.get("Origin") ?? "";
-  // Local dev server is always allowed so the demo can be tested before deploy.
+  // Always allowed: the local dev server, and the demo's public copy on
+  // Cloudflare Pages (its production address and per-deploy preview addresses).
+  // Kept here rather than in SITE_ORIGIN, which the payment and email
+  // functions share.
   const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin);
+  const isDemoHost = /^https:\/\/([a-z0-9-]+\.)?sensory-spaces-demo\.pages\.dev$/.test(requestOrigin);
   const allowOrigin = configured.includes("*")
     ? "*"
-    : configured.includes(requestOrigin) || isLocal
+    : configured.includes(requestOrigin) || isLocal || isDemoHost
     ? requestOrigin
     : configured[0] ?? "*";
   return {
@@ -153,6 +159,12 @@ Deno.serve(async (req) => {
   const home = devices
     .map((d) => `${d.id} | ${d.room} | ${d.type} | ${d.name} | ${JSON.stringify(d.state).slice(0, 120)}`)
     .join("\n");
+
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) {
+    console.error("ANTHROPIC_API_KEY is not set");
+    return json({ error: "The assistant is not configured yet." }, 503);
+  }
+  client ??= new Anthropic(); // reads ANTHROPIC_API_KEY
 
   try {
     const response = await client.messages.create({
