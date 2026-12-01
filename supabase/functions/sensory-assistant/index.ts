@@ -69,11 +69,13 @@ function rateLimited(ip: string): boolean {
   return recent.length > 12;
 }
 
-const TYPES = ["light", "fan", "ac", "tv", "curtains", "geyser", "lock", "switch", "fixed"];
+const TYPES = ["light", "fan", "ac", "tv", "curtains", "geyser", "lock", "switch", "fixed", "aroma"];
 const SCENES = [
-  "relax", "read", "sleep", "movie", "entertain", "bright", "dinner", "cook", "cleanup",
+  "leisure", "sleep", "focus", "movie", "entertain", "bright", "dinner", "cook", "cleanup",
   "home:morning", "home:welcome", "home:away", "home:night", "home:alloff",
 ];
+const ROOMS = ["bedroom", "living", "dining", "kitchen"];
+const SCENTS = ["jasmine", "sandalwood", "lavender", "citrus"];
 
 const nullable = (schema: Record<string, unknown>) => ({ anyOf: [schema, { type: "null" }] });
 
@@ -81,17 +83,18 @@ function responseSchema(ids: string[]) {
   return {
     type: "object",
     additionalProperties: false,
-    required: ["reply", "actions", "scene", "sos"],
+    required: ["reply", "actions", "scene", "room", "sos"],
     properties: {
       reply: { type: "string", description: "What the room says back, spoken aloud. One or two short sentences." },
       scene: nullable({ type: "string", enum: SCENES }),
+      room: nullable({ type: "string", enum: ROOMS }),
       sos: { type: "boolean" },
       actions: {
         type: "array",
         items: {
           type: "object",
           additionalProperties: false,
-          required: ["device", "on", "level", "ct", "speed", "temp", "open", "locked"],
+          required: ["device", "on", "level", "ct", "speed", "temp", "open", "locked", "scent", "intensity"],
           properties: {
             device: { type: "string", enum: ids },
             on: nullable({ type: "boolean" }),
@@ -101,6 +104,8 @@ function responseSchema(ids: string[]) {
             temp: nullable({ type: "integer" }),
             open: nullable({ type: "boolean" }),
             locked: nullable({ type: "boolean" }),
+            scent: nullable({ type: "string", enum: SCENTS }),
+            intensity: nullable({ type: "integer" }),
           },
         },
       },
@@ -113,12 +118,13 @@ const SYSTEM = `You are the voice assistant built into a Sensory Spaces home in 
 Each request comes with the live state of every device. Decide what to change and answer in the required JSON:
 - "actions": device changes. Set only the fields you are changing; leave every other field null. Fields by device type:
   light: on, level (5-100), ct (only for lights whose state has ct); fan: on, speed (1-5); ac: on, temp (16-30 °C);
-  tv / geyser / switch: on; curtains: open; lock: locked. Never act on type "fixed" (the fridge is never switched).
-- "scene": use a preset only when it matches exactly what was asked; otherwise null and use actions. Room scenes apply to the panel they belong to (relax/read/sleep: bedroom, movie/entertain: living, dinner: dining, cook/cleanup: kitchen, bright: current room). "home:*" scenes cover the whole flat.
+  tv / geyser / switch: on; curtains: open; lock: locked; aroma (fragrance dispenser): on, scent, intensity (1-3).
+  Never act on type "fixed" (the fridge is never switched).
+- "scene" and "room": every room has three modes — "leisure" (warm light, AC 25 °C, sandalwood), "sleep" (dark and quiet, lavender in the bedroom), "focus" (bright cool light, AC 24 °C, citrus). For a mode, set "room" to the room it applies to. Other presets: movie/entertain (living), dinner (dining), cook/cleanup (kitchen), bright (current room); "home:*" scenes cover the whole flat. Use a scene only when it matches what was asked (actions may adjust on top of it); otherwise null.
 - "sos": true only for a real emergency (a fall, feeling unwell, an intruder, fire, "help").
 - "reply": one or two short, warm sentences saying what you did, as spoken words. No markdown, no emoji, no device ids. If nothing should change (a question, or something no device can do), say so briefly and leave actions empty.
 
-Prefer the resident's current room unless they name another. Be sensible about Chennai weather and comfort: cooling means the AC (24-26 °C is comfortable) or the fan; for sleep, dim and warm; for reading or work, bright and neutral. Keep the geyser to bathing needs.`;
+Prefer the resident's current room unless they name another. Be sensible about Chennai weather and comfort: cooling means the AC (24-26 °C is comfortable) or the fan; for sleep, dim and warm; for reading or work, bright and neutral. Keep the geyser to bathing needs. Fragrances: jasmine for welcoming guests, sandalwood to relax, lavender for sleep, citrus to focus.`;
 
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);

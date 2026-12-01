@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sensory Spaces · Live Demo | Safe Creatives</title>
-  <meta name="description" content="Try Sensory Spaces: one panel per room for lights, power and remotes — touch, voice or app." />
-  <meta name="robots" content="noindex" />
+  <meta name="description" content="Try Sensory Spaces by Safe Creatives: one panel per room for lights, AC, curtains and fragrance, with Leisure, Sleep and Focus modes and a voice assistant." />
+  <meta property="og:title" content="Sensory Spaces · Live Demo | Safe Creatives" />
+  <meta property="og:description" content="Try a smart home with one panel per room: lights, AC, curtains, fragrance and a voice assistant. Leisure, Sleep and Focus modes for every room." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="ASSET/sensory-spaces/demo-floorplan.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" />
@@ -56,6 +59,8 @@
             </div>
             <button class="sos" id="sosBtn" title="SOS — alerts family and the security desk">SOS</button>
           </div>
+          <div class="modes" id="scrModes" role="group" aria-label="Room modes"></div>
+          <p class="mode-note" id="modeNote"></p>
           <div class="scr-scenes" id="scrScenes"></div>
           <div class="tiles" id="tiles"></div>
           <div class="assistant">
@@ -69,8 +74,9 @@
             <div class="try" id="tryChips">
               <button>I'm feeling cold</button>
               <button>Movie time</button>
-              <button>Dim the lights</button>
-              <button>I'm going to sleep</button>
+              <button>Focus mode</button>
+              <button>Jasmine at the entrance</button>
+              <button>Good night</button>
             </div>
           </div>
         </div>

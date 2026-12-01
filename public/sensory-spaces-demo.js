@@ -27,7 +27,7 @@
   const OUTLINE = '45,38 1540,38 1540,1418 865,1418 865,1965 45,1965';
 
   const PANELS = {
-    bedroom: { name: 'Bedroom',        zones: ['bed', 'dress', 'bath'], scenes: ['relax', 'read', 'sleep'] },
+    bedroom: { name: 'Bedroom',        zones: ['bed', 'dress', 'bath'], scenes: [] },
     living:  { name: 'Living room',    zones: ['living', 'balcony'],    scenes: ['movie', 'entertain', 'bright'] },
     dining:  { name: 'Dining & entry', zones: ['dining', 'foyer'],      scenes: ['dinner', 'bright'] },
     kitchen: { name: 'Kitchen',        zones: ['kitchen'],              scenes: ['cook', 'cleanup'] },
@@ -47,6 +47,8 @@
     { id: 'bed_curtains', panel: 'bedroom', zone: 'bed',   type: 'curtains', name: 'Curtains',    cls: '6A', w: 0,   at: [128, 640],
       windows: [['v', 80, 332, 133], ['v', 80, 795, 190]] },
     { id: 'bath_geyser',  panel: 'bedroom', zone: 'bath',  type: 'geyser', name: 'Geyser',        cls: '16A', w: 2000, at: [410, 255] },
+    { id: 'bed_aroma',    panel: 'bedroom', zone: 'bed',   type: 'aroma', name: 'Bedroom fragrance', cls: '6A', w: 6, at: [820, 410] },
+    { id: 'bath_aroma',   panel: 'bedroom', zone: 'bath',  type: 'aroma', name: 'Bathroom fragrance', cls: '6A', w: 6, at: [420, 165] },
 
     // Living panel
     { id: 'liv_main',     panel: 'living', zone: 'living',  type: 'light', name: 'Ceiling lights', cls: '6A', w: 48, ct: true, at: [1090, 860], glows: [[1210, 640, 500, 1]] },
@@ -57,6 +59,7 @@
     { id: 'liv_tv',       panel: 'living', zone: 'living',  type: 'tv',    name: 'TV',             cls: 'IR', w: 120, at: [1430, 760], tv: [1240, 515, 245, 220, 'left'] },
     { id: 'liv_curtains', panel: 'living', zone: 'living',  type: 'curtains', name: 'Balcony curtains', cls: '6A', w: 0, at: [1350, 300],
       windows: [['h', 922, 262, 582]] },
+    { id: 'liv_aroma',    panel: 'living', zone: 'living',  type: 'aroma', name: 'Fragrance', cls: '6A', w: 6, at: [1300, 960] },
 
     // Dining & entry panel
     { id: 'din_pendant',  panel: 'dining', zone: 'dining', type: 'light', name: 'Pendant over table', cls: '6A', w: 24, ct: true, at: [465, 1200], glows: [[465, 1200, 330, .7]] },
@@ -65,6 +68,8 @@
     { id: 'door_lock',    panel: 'dining', zone: 'foyer',  type: 'lock',  name: 'Front door',     cls: '6A', w: 0, at: [1415, 1360] },
     { id: 'din_curtains', panel: 'dining', zone: 'dining', type: 'curtains', name: 'Blinds',      cls: '6A', w: 0, at: [128, 1100],
       windows: [['v', 80, 1015, 180]] },
+    { id: 'din_aroma',    panel: 'dining', zone: 'dining', type: 'aroma', name: 'Dining fragrance', cls: '6A', w: 6, at: [760, 1330] },
+    { id: 'foyer_aroma',  panel: 'dining', zone: 'foyer',  type: 'aroma', name: 'Entry fragrance',  cls: '6A', w: 6, at: [1360, 1280] },
 
     // Kitchen panel
     { id: 'kit_main',     panel: 'kitchen', zone: 'kitchen', type: 'light', name: 'Ceiling lights', cls: '6A', w: 30, ct: true, at: [430, 1760], glows: [[430, 1650, 420, 1]] },
@@ -74,6 +79,7 @@
     { id: 'kit_fridge',   panel: 'kitchen', zone: 'kitchen', type: 'fixed', name: 'Refrigerator',   cls: '16A', w: 140, at: [398, 1450] },
     { id: 'kit_blind',    panel: 'kitchen', zone: 'kitchen', type: 'curtains', name: 'Window blind', cls: '6A', w: 0, at: [128, 1650],
       windows: [['v', 80, 1515, 265]] },
+    { id: 'kit_aroma',    panel: 'kitchen', zone: 'kitchen', type: 'aroma', name: 'Fragrance', cls: '6A', w: 6, at: [560, 1450] },
   ];
   const DEV = Object.fromEntries(DEVICES.map(d => [d.id, d]));
 
@@ -88,6 +94,7 @@
     kit_blind: { open: false },
     door_lock: { locked: true },
     kit_fridge: { on: true },
+    liv_aroma: { on: true, scent: 'sandalwood', intensity: 2 },
   };
 
   function defaultState(d) {
@@ -98,6 +105,7 @@
       case 'curtains': return { open: true };
       case 'lock': return { locked: true };
       case 'fixed': return { on: true };
+      case 'aroma': return { on: false, scent: 'jasmine', intensity: 2 };
       default: return { on: false };
     }
   }
@@ -110,7 +118,7 @@
       this.listeners = new Set();
     }
     subscribe(fn) { this.listeners.add(fn); }
-    emit(id, phase) { for (const fn of this.listeners) fn(id, phase); }
+    emit(id, phase, src) { for (const fn of this.listeners) fn(id, phase, src); }
     topic(id, kind) { const d = DEV[id]; return `home/${d.panel}/${id}/${kind}`; }
 
     /* Sends a command. Resolves once the module confirms the new state. */
@@ -118,7 +126,7 @@
       const d = DEV[id];
       if (d.type === 'fixed') return Promise.resolve(false);
       log('out', this.topic(id, 'set'), { src, cmd: patch });
-      this.emit(id, 'pending');
+      this.emit(id, 'pending', src);
       const ir = d.cls === 'IR';
       const latency = ir ? 650 + Math.random() * 350 : 140 + Math.random() * 160;
       return new Promise(res => setTimeout(() => {
@@ -141,6 +149,14 @@
     if (d.type === 'lock') return !s.locked;
     return !!s.on;
   }
+  // Fragrance cartridges a dispenser can switch between.
+  const SCENTS = {
+    jasmine:    { label: 'Jasmine',    color: '#fff1b8', note: 'fresh malli, for welcomes' },
+    sandalwood: { label: 'Sandalwood', color: '#e2bf93', note: 'warm and calm, for leisure' },
+    lavender:   { label: 'Lavender',   color: '#c7b3ee', note: 'soft, for sleep' },
+    citrus:     { label: 'Citrus',     color: '#ffd166', note: 'bright, for focus' },
+  };
+
   function watts(d, s) {
     if (!s.on || !d.w) return 0;
     if (d.type === 'light') return d.w * (s.level / 100);
@@ -264,13 +280,20 @@
   // device markers
   const fixG = el('g', {}, svg);
   const fixEls = {}, fanBlades = {}, pulseEls = {};
-  const ABBR = { light: 'L', fan: '', ac: 'AC', tv: 'TV', curtains: '⇆', geyser: 'GY', lock: '', switch: '', fixed: '' };
+  const ABBR = { light: 'L', fan: '', ac: 'AC', tv: 'TV', curtains: '⇆', geyser: 'GY', lock: '', switch: '', fixed: '', aroma: '✿' };
+  const mistEls = {};
   for (const d of DEVICES) {
     const [x, y] = d.at;
-    const g = el('g', { class: 'fix' + (d.type === 'ac' ? ' cool' : '') + (d.type === 'geyser' ? ' hot' : '') + (d.type === 'fixed' ? ' fixed' : ''),
+    const g = el('g', { class: 'fix' + (d.type === 'ac' ? ' cool' : '') + (d.type === 'geyser' ? ' hot' : '') + (d.type === 'fixed' ? ' fixed' : '') + (d.type === 'aroma' ? ' aroma' : ''),
       transform: `translate(${x},${y})`, tabindex: 0, role: 'button' }, fixG);
     const title = el('title', {}, g); title.textContent = d.name;
     if (d.type === 'geyser') pulseEls[d.id] = el('circle', { r: 26, class: 'pulse', style: 'display:none' }, g);
+    if (d.type === 'aroma') {
+      // soft scented mist that drifts up from the dispenser while it runs
+      const m = el('g', { class: 'mist' }, g);
+      for (let i = 0; i < 4; i++) el('circle', { r: 16 + i * 3, cx: (i % 2 ? 9 : -9), cy: -10, style: `animation-delay:${i * .7}s` }, m);
+      mistEls[d.id] = m;
+    }
     if (d.type === 'fan') {
       el('circle', { r: 46, class: 'ring' }, g);
       const b = el('g', { class: 'fan-blades' }, g);
@@ -340,6 +363,12 @@
       if (airEls[d.id]) airEls[d.id].classList.toggle('on', s.on);
       if (tvEls[d.id]) tvEls[d.id].classList.toggle('on', s.on);
       if (pulseEls[d.id]) pulseEls[d.id].style.display = s.on ? '' : 'none';
+      if (mistEls[d.id]) {
+        mistEls[d.id].classList.toggle('on', s.on);
+        mistEls[d.id].style.setProperty('--mist', SCENTS[s.scent].color);
+        mistEls[d.id].style.setProperty('--mist-o', (.25 + s.intensity * .15).toFixed(2));
+        g.style.setProperty('--scent', SCENTS[s.scent].color);
+      }
       if (curtainEls[d.id]) for (const [r, ax] of curtainEls[d.id]) r.style.transform = `scale${ax}(${s.open ? .16 : 1})`;
       if (d.type === 'lock') g.querySelector('.txt').textContent = s.locked ? '🔒' : '🔓';
     }
@@ -379,8 +408,18 @@
   let tilesBuilt = false;
   function buildTiles() {
     tilesBuilt = true;
+    const md = document.getElementById('scrModes');
+    md.innerHTML = '';
+    for (const [k, M] of Object.entries(MODES)) {
+      const b = document.createElement('button');
+      b.className = 'mode'; b.dataset.mode = k; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = `<span class="m-name">${M.label}</span><span class="m-sub">${M.sub}</span>`;
+      b.addEventListener('click', () => runRoomMode(activePanel, k, 'panel'));
+      md.appendChild(b);
+    }
     const sc = document.getElementById('scrScenes');
     sc.innerHTML = '';
+    sc.hidden = !PANELS[activePanel].scenes.length;
     for (const s of PANELS[activePanel].scenes) {
       const b = document.createElement('button');
       b.textContent = SCENE_LABEL[s];
@@ -390,13 +429,14 @@
     const t = document.getElementById('tiles');
     t.innerHTML = '';
     for (const d of DEVICES.filter(d => d.panel === activePanel)) t.appendChild(tile(d));
+    renderModes();
     renderTiles();
   }
 
   function tile(d) {
     const n = document.createElement('div');
     n.className = 'tile'; n.dataset.id = d.id;
-    if (d.type === 'ac' || d.type === 'fan' || (d.type === 'light' && d.ct)) n.classList.add('wide');
+    if (d.type === 'ac' || d.type === 'fan' || d.type === 'aroma' || (d.type === 'light' && d.ct)) n.classList.add('wide');
     n.innerHTML = `<div class="t-top"><span class="t-name">${d.name}</span><span class="t-cls">${d.cls === 'IR' ? 'REMOTE' : d.cls}</span></div>
       <div class="t-state"></div><div class="t-ctl"></div>`;
     const c = n.querySelector('.t-ctl');
@@ -448,6 +488,20 @@
           c.appendChild(b);
         }
         break;
+      case 'aroma':
+        pw();
+        for (const [k, sc] of Object.entries(SCENTS)) {
+          const b = document.createElement('button'); b.className = 'chip'; b.dataset.scent = k; b.textContent = sc.label;
+          b.title = sc.note;
+          b.addEventListener('click', () => ctl.set(d.id, { on: true, scent: k }));
+          c.appendChild(b);
+        }
+        for (const [i, lbl] of [[1, 'Low'], [2, 'Med'], [3, 'High']]) {
+          const b = document.createElement('button'); b.className = 'chip'; b.dataset.intensity = i; b.textContent = lbl;
+          b.addEventListener('click', () => ctl.set(d.id, { on: true, intensity: i }));
+          c.appendChild(b);
+        }
+        break;
       case 'fixed':
         break;
       default:
@@ -468,6 +522,7 @@
       case 'curtains': return (s.open ? 'Open' : 'Closed') + tick;
       case 'lock': return (s.locked ? 'Locked' : 'Unlocked') + tick;
       case 'geyser': return (s.on ? 'Heating · auto-off in 30 min' : 'Off') + tick;
+      case 'aroma': return (s.on ? `${SCENTS[s.scent].label} · ${['', 'low', 'medium', 'high'][s.intensity]}` : 'Off') + tick;
       case 'fixed': return `Always on · ${Math.round(d.w * (0.9 + Math.random() * .2))} W · never switched`;
       default: return (s.on ? `On · ${d.w} W` : 'Off') + tick;
     }
@@ -487,6 +542,8 @@
       n.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', s.on && s.speed === +b.dataset.speed));
       n.querySelectorAll('[data-open]').forEach(b => b.classList.toggle('on', String(s.open) === b.dataset.open));
       n.querySelectorAll('[data-locked]').forEach(b => b.classList.toggle('on', String(s.locked) === b.dataset.locked));
+      n.querySelectorAll('[data-scent]').forEach(b => b.classList.toggle('on', s.on && s.scent === b.dataset.scent));
+      n.querySelectorAll('[data-intensity]').forEach(b => b.classList.toggle('on', s.on && s.intensity === +b.dataset.intensity));
       const v = n.querySelector('.tval'); if (v) v.textContent = s.temp + '°';
     }
     // inside temperature for the active room
@@ -495,7 +552,12 @@
     document.getElementById('scrTemp').textContent = temp + '°';
   }
 
-  ctl.subscribe((id, phase) => {
+  ctl.subscribe((id, phase, src) => {
+    // Any change that isn't part of a mode means the room has left that mode.
+    if (phase === 'pending' && src !== 'mode' && src !== 'timer') {
+      const p = DEV[id].panel;
+      if (activeMode[p]) { activeMode[p] = null; renderModes(); }
+    }
     if (phase === 'pending') pending.add(id);
     else { pending.delete(id); confirmedAt[id] = Date.now(); setTimeout(renderAll, 1900); }
     renderAll();
@@ -515,17 +577,112 @@
   const all = (pred, patch, src) => DEVICES.filter(pred).forEach(d => set(d.id, patch, src));
   const inPanel = p => d => d.panel === p;
 
+  /* ---------------- room modes: Leisure · Sleep · Focus ----------------
+   * Every room panel carries the same three modes; what each one does is
+   * tuned to the room (lights, AC temperature, fan, curtains, fragrance). */
+  const MODES = {
+    leisure: { label: 'Leisure', sub: 'Warm and easy' },
+    sleep:   { label: 'Sleep',   sub: 'Dark and quiet' },
+    focus:   { label: 'Focus',   sub: 'Bright and cool' },
+  };
+  const activeMode = {};
+  const modeNotes = {};
+  const evening = () => tod !== 'day';
+
+  // [summary shown on the panel, list of [device, patch]]
+  function modePlan(p, m) {
+    const off = { on: false };
+    const plans = {
+      bedroom: {
+        leisure: ['Warm lights at 40%, AC 25°, sandalwood', [
+          ['bed_main', { on: true, level: 40, ct: 'warm' }], ['bed_lamps', { on: true, level: 60 }],
+          ['bed_ac', { on: true, temp: 25 }], ['bed_fan', off], ['bed_curtains', { open: !evening() }],
+          ['bed_aroma', { on: true, scent: 'sandalwood', intensity: 2 }]]],
+        sleep: ['Lights off, AC 26°, fan low, curtains drawn, lavender', [
+          ['bed_main', off], ['dress_light', off], ['bath_light', off], ['bed_lamps', { on: true, level: 10 }],
+          ['bed_tv', off], ['bed_ac', { on: true, temp: 26 }], ['bed_fan', { on: true, speed: 2 }],
+          ['bed_curtains', { open: false }], ['bed_aroma', { on: true, scent: 'lavender', intensity: 1 }],
+          ['bath_aroma', off], ['bath_geyser', off]]],
+        focus: ['Full cool light, AC 24°, TV off, citrus', [
+          ['bed_main', { on: true, level: 100, ct: 'cool' }], ['bed_lamps', { on: true, level: 100 }],
+          ['bed_tv', off], ['bed_ac', { on: true, temp: 24 }], ['bed_fan', off], ['bed_curtains', { open: true }],
+          ['bed_aroma', { on: true, scent: 'citrus', intensity: 2 }]]],
+      },
+      living: {
+        leisure: ['Warm lights at 45%, AC 25°, sandalwood', [
+          ['liv_main', { on: true, level: 45, ct: 'warm' }], ['liv_lamp', { on: true, level: 70 }], ['bal_light', { on: true, level: 40 }],
+          ['liv_ac', { on: true, temp: 25 }], ['liv_fan', off], ['liv_curtains', { open: !evening() }],
+          ['liv_aroma', { on: true, scent: 'sandalwood', intensity: 2 }]]],
+        sleep: ['Everything off, curtains drawn', [
+          ['liv_main', off], ['liv_lamp', off], ['bal_light', off], ['liv_tv', off], ['liv_ac', off], ['liv_fan', off],
+          ['liv_curtains', { open: false }], ['liv_aroma', off]]],
+        focus: ['Full cool light, AC 24°, TV off, citrus', [
+          ['liv_main', { on: true, level: 100, ct: 'cool' }], ['liv_lamp', { on: true, level: 100 }], ['liv_tv', off],
+          ['liv_ac', { on: true, temp: 24 }], ['liv_curtains', { open: true }],
+          ['liv_aroma', { on: true, scent: 'citrus', intensity: 2 }]]],
+      },
+      dining: {
+        leisure: ['Warm pendant, soft entry light, jasmine', [
+          ['din_pendant', { on: true, level: 60, ct: 'warm' }], ['din_main', { on: true, level: 30 }], ['foyer_light', { on: true, level: 30 }],
+          ['din_curtains', { open: !evening() }],
+          ['din_aroma', { on: true, scent: 'jasmine', intensity: 2 }], ['foyer_aroma', { on: true, scent: 'jasmine', intensity: 1 }]]],
+        sleep: ['Lights off, blinds down, door locked', [
+          ['din_pendant', off], ['din_main', off], ['foyer_light', off], ['din_curtains', { open: false }],
+          ['din_aroma', off], ['foyer_aroma', off], ['door_lock', { locked: true }]]],
+        focus: ['Full neutral light, blinds up, citrus', [
+          ['din_pendant', { on: true, level: 100, ct: 'neutral' }], ['din_main', { on: true, level: 100 }],
+          ['din_curtains', { open: true }], ['din_aroma', { on: true, scent: 'citrus', intensity: 2 }]]],
+      },
+      kitchen: {
+        leisure: ['Warm light, under-cabinet glow, jasmine', [
+          ['kit_main', { on: true, level: 60, ct: 'warm' }], ['kit_under', { on: true, level: 80 }],
+          ['kit_aroma', { on: true, scent: 'jasmine', intensity: 1 }]]],
+        sleep: ['Lights and chimney off, blind down', [
+          ['kit_main', off], ['kit_under', off], ['kit_chimney', off], ['kit_blind', { open: false }], ['kit_aroma', off]]],
+        focus: ['Full cool light, blind up, citrus', [
+          ['kit_main', { on: true, level: 100, ct: 'cool' }], ['kit_under', { on: true, level: 100 }],
+          ['kit_blind', { open: true }], ['kit_aroma', { on: true, scent: 'citrus', intensity: 2 }]]],
+      },
+    };
+    return plans[p][m];
+  }
+
+  function runRoomMode(p, m, src = 'panel') {
+    const [note, steps] = modePlan(p, m);
+    log('out', `home/${p}/mode/set`, { src, mode: m });
+    for (const [id, patch] of steps) {
+      const d = DEV[id];
+      const s = ctl.state[id];
+      // skip devices already where the mode wants them
+      if (Object.entries(patch).every(([k, v]) => s[k] === v || (k !== 'on' && patch.on === false))) continue;
+      set(id, d.ct || !('ct' in patch) ? patch : (({ ct, ...rest }) => rest)(patch), 'mode');
+    }
+    activeMode[p] = m;
+    modeNotes[p] = note;
+    if (m === 'sleep' && p === 'bedroom') setTimeout(() => {
+      if (activeMode.bedroom === 'sleep') set('bed_lamps', { on: false }, 'timer');
+    }, 8000);
+    renderModes();
+  }
+
+  function renderModes() {
+    const m = activeMode[activePanel];
+    document.querySelectorAll('#scrModes .mode').forEach(b => {
+      const on = b.dataset.mode === m;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    const n = document.getElementById('modeNote');
+    n.textContent = m ? `${MODES[m].label} mode · ${modeNotes[activePanel]}` : 'Pick a mode, or set things one by one below.';
+    n.classList.toggle('active', !!m);
+  }
+
   function runRoomScene(p, s, src = 'panel') {
+    if (MODES[s]) return runRoomMode(p, s, src);
     log('out', `home/${p}/scene/set`, { src, scene: s });
     const lights = DEVICES.filter(d => d.panel === p && d.type === 'light');
     const L = (id, on, level, ct) => set(id, on ? { on, level, ...(ct && DEV[id].ct ? { ct } : {}) } : { on: false }, src);
     switch (s) {
-      case 'relax': L('bed_main', true, 35, 'warm'); L('bed_lamps', true, 60); set('bed_tv', { on: false }, src); break;
-      case 'read': L('bed_main', true, 50, 'neutral'); L('bed_lamps', true, 100); break;
-      case 'sleep':
-        lights.forEach(d => L(d.id, false));
-        set('bed_ac', { on: true, temp: 25 }, src); set('bed_fan', { on: true, speed: 2 }, src);
-        set('bed_curtains', { open: false }, src); set('bed_tv', { on: false }, src); break;
       case 'movie':
         L('liv_main', true, 10, 'warm'); L('liv_lamp', true, 25); L('bal_light', false);
         set('liv_curtains', { open: false }, src); set('liv_tv', { on: true }, src); set('liv_ac', { on: true, temp: 24 }, src); break;
@@ -553,6 +710,7 @@
         set('foyer_light', { on: true, level: 90 }, src);
         set('liv_main', { on: true, level: 80, ct: 'warm' }, src); set('liv_lamp', { on: true, level: 70 }, src);
         set('liv_ac', { on: true, temp: 25 }, src);
+        set('foyer_aroma', { on: true, scent: 'jasmine', intensity: 2 }, src);
         if (tod === 'day') set('liv_curtains', { open: true }, src);
         setTimeout(() => set('door_lock', { locked: true }, 'auto-relock'), 4000); break;
       case 'away':
@@ -561,14 +719,9 @@
         set('door_lock', { locked: true }, src);
         say('Away mode: everything is off except the fridge, curtains are closed, the door is locked and security is armed.'); break;
       case 'night':
-        all(d => d.type === 'light' && d.id !== 'bed_lamps', { on: false }, src);
-        set('bed_lamps', { on: true, level: 15 }, src);
-        set('liv_tv', { on: false }, src); set('bed_tv', { on: false }, src); set('liv_ac', { on: false }, src); set('liv_fan', { on: false }, src);
-        set('bed_ac', { on: true, temp: 25 }, src);
-        all(d => d.type === 'curtains', { open: false }, src);
-        set('door_lock', { locked: true }, src); set('kit_chimney', { on: false }, src);
-        setTimeout(() => set('bed_lamps', { on: false }, 'timer'), 6000);
-        say('Good night. Door locked, curtains drawn, bedroom AC at 25°. Bedside lamps will fade out in a moment.'); break;
+        // Good night = Sleep mode in every room.
+        for (const p of Object.keys(PANELS)) runRoomMode(p, 'sleep', src);
+        say('Good night. Every room is in Sleep mode: door locked, curtains drawn, bedroom AC at 26° with a little lavender. Bedside lamps will fade out in a moment.'); break;
       case 'alloff':
         all(d => d.type !== 'fixed' && d.type !== 'curtains' && d.type !== 'lock', { on: false }, src); break;
     }
@@ -662,7 +815,26 @@
 
     if (/\b(sos|emergency|help me|i fell|fallen)\b/.test(q)) { triggerSOS('voice'); return reply('Raising an SOS now — family and the security desk are being alerted.'); }
     if (/movie|film|netflix|watch something/.test(q)) { selectPanel('living', false); runRoomScene('living', 'movie', 'voice'); return reply('Movie mode in the living room — lights down, curtains closed, TV on and AC at 24°.'); }
-    if (/good ?night|going to (sleep|bed)|sleep/.test(q)) { runHomeScene('night', 'voice'); return reply('Good night. Locking up and setting the bedroom to 25°.'); }
+    const modeWord = /\b(leisure|relax(ing)?|chill|unwind)\b/.test(q) ? 'leisure'
+      : /\b(focus|concentrat\w*|study|studying|work mode|working)\b/.test(q) ? 'focus'
+      : /\bsleep mode\b/.test(q) ? 'sleep' : null;
+    if (modeWord) {
+      runRoomMode(room, modeWord, 'voice');
+      const note = modeNotes[room];
+      return reply(`${MODES[modeWord].label} mode in the ${name}: ${note[0].toLowerCase() + note.slice(1)}.`);
+    }
+    if (/fragrance|aroma|scent|smell|diffuser|perfume|jasmine|lavender|sandalwood|citrus/.test(q)) {
+      const want = room === 'bedroom' && /bath|toilet|wash ?room/.test(q) ? 'bath_aroma'
+        : room === 'dining' && /entr(y|ance)|foyer|door/.test(q) ? 'foyer_aroma'
+        : DEVICES.find(d => d.panel === room && d.type === 'aroma').id;
+      const dev = DEV[want];
+      if (/\b(off|stop)\b/.test(q)) { set(want, { on: false }, 'voice'); return reply(`${dev.name} off.`); }
+      const scent = Object.keys(SCENTS).find(k => q.includes(k)) || ctl.state[want].scent;
+      const intensity = /strong|more|high/.test(q) ? 3 : /light|less|low|subtle/.test(q) ? 1 : ctl.state[want].intensity;
+      set(want, { on: true, scent, intensity }, 'voice');
+      return reply(`${SCENTS[scent].label} in the ${dev.zone === 'bath' ? 'bathroom' : dev.zone === 'foyer' ? 'entry' : name}, ${['', 'light', 'medium', 'strong'][intensity]}.`);
+    }
+    if (/good ?night|going to (sleep|bed)|sleep/.test(q)) { runHomeScene('night', 'voice'); return reply('Good night. Every room is going into Sleep mode.'); }
     if (/good morning|wake up|i'?m up/.test(q)) { runHomeScene('morning', 'voice'); return reply('Good morning! Curtains open and the geyser is heating.'); }
     if (/leaving|going out|heading out|away|bye/.test(q)) { runHomeScene('away', 'voice'); return true; }
     if (/i'?m home|i'?m back|welcome/.test(q)) { runHomeScene('welcome', 'voice'); return reply('Welcome home — the living room is cooling to 25°.'); }
@@ -765,9 +937,9 @@
     return `You are the voice assistant built into a Sensory Spaces home in Chennai, India — a smart apartment where every room has a wall panel instead of switches. You hear the resident through the panel of the room they are standing in.
 
 Decide what to change and answer with ONLY a JSON object of this shape:
-{"reply": string, "scene": string|null, "sos": boolean, "actions": [{"device": id, "on": bool|null, "level": int|null, "ct": "warm"|"neutral"|"cool"|null, "speed": int|null, "temp": int|null, "open": bool|null, "locked": bool|null}]}
-- actions: set only the fields you change, others null. light: on, level 5-100, ct (only lights whose state has ct); fan: on, speed 1-5; ac: on, temp 16-30; tv/geyser/switch: on; curtains: open; lock: locked. Never act on type "fixed".
-- scene: one of relax, read, sleep, movie, entertain, bright, dinner, cook, cleanup, home:morning, home:welcome, home:away, home:night, home:alloff — only when it matches exactly what was asked; otherwise null.
+{"reply": string, "scene": string|null, "room": "bedroom"|"living"|"dining"|"kitchen"|null, "sos": boolean, "actions": [{"device": id, "on": bool|null, "level": int|null, "ct": "warm"|"neutral"|"cool"|null, "speed": int|null, "temp": int|null, "open": bool|null, "locked": bool|null, "scent": "jasmine"|"sandalwood"|"lavender"|"citrus"|null, "intensity": int|null}]}
+- actions: set only the fields you change, others null. light: on, level 5-100, ct (only lights whose state has ct); fan: on, speed 1-5; ac: on, temp 16-30; tv/geyser/switch: on; curtains: open; lock: locked; aroma (fragrance dispenser): on, scent, intensity 1-3. Never act on type "fixed".
+- scene: every room has three modes — "leisure" (warm light, AC 25, sandalwood), "sleep" (dark, quiet, lavender in the bedroom), "focus" (bright cool light, AC 24, citrus); set "room" to the room they apply to. Other presets: movie, entertain, bright, dinner, cook, cleanup, home:morning, home:welcome, home:away, home:night, home:alloff. Use a scene only when it matches what was asked (actions can adjust on top of it); otherwise null.
 - sos: true only for a real emergency (a fall, feeling unwell, an intruder, fire, "help").
 - reply: one or two short, warm spoken sentences saying what you did. No markdown, emoji or device ids. If nothing should change, say so and leave actions empty.
 Prefer the current room unless another is named. Cooling means the AC (24-26 °C is comfortable) or the fan; sleep means dim and warm; reading means bright and neutral.
@@ -784,6 +956,7 @@ Resident said: "${text.slice(0, 300)}"`;
     if (plan.sos) { triggerSOS('assistant'); return; }
     if (plan.scene) {
       if (plan.scene.startsWith('home:')) runHomeScene(plan.scene.slice(5), 'claude');
+      else if (MODES[plan.scene]) runRoomMode(PANELS[plan.room] ? plan.room : activePanel, plan.scene, 'claude');
       else {
         const p = Object.keys(PANELS).find(k => PANELS[k].scenes.includes(plan.scene)) || activePanel;
         const target = plan.scene === 'bright' ? activePanel : p;
@@ -801,7 +974,9 @@ Resident said: "${text.slice(0, 300)}"`;
       if (Number.isFinite(a.temp)) patch.temp = clampN(a.temp, 16, 30);
       if (typeof a.open === 'boolean' && d.type === 'curtains') patch.open = a.open;
       if (typeof a.locked === 'boolean' && d.type === 'lock') patch.locked = a.locked;
-      if (('level' in patch || 'ct' in patch || 'speed' in patch || 'temp' in patch) && !('on' in patch)) patch.on = true;
+      if (d.type === 'aroma' && SCENTS[a.scent]) patch.scent = a.scent;
+      if (d.type === 'aroma' && Number.isFinite(a.intensity)) patch.intensity = clampN(a.intensity, 1, 3);
+      if (['level', 'ct', 'speed', 'temp', 'scent', 'intensity'].some(k => k in patch) && !('on' in patch)) patch.on = true;
       if (Object.keys(patch).length) set(d.id, patch, 'claude');
     }
   }

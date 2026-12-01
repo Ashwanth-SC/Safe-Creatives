@@ -88,6 +88,15 @@ button { font: inherit; cursor: pointer; }
 .fix.pending .ring { stroke: var(--sand); stroke-dasharray: 6 5; animation: spin 1s linear infinite; transform-box: fill-box; transform-origin: center; }
 .fix:hover .ring { stroke-width: 5; }
 
+.fix.aroma.on .ring { fill: var(--scent, #fff1b8); stroke: #8a6a9e; }
+.fix.aroma.on .txt { fill: #4a3357; }
+.mist circle { fill: var(--mist, #fff1b8); opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.mist.on circle { animation: mist 2.8s ease-out infinite; }
+@keyframes mist {
+  0% { opacity: 0; transform: translateY(0) scale(.6); }
+  25% { opacity: var(--mist-o, .5); }
+  100% { opacity: 0; transform: translateY(-70px) scale(1.9); }
+}
 .pulse { fill: none; stroke: var(--burg); stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite; }
 
 .fan-blades { transform-box: fill-box; transform-origin: center; animation: spin var(--fan-dur, 1s) linear infinite; animation-play-state: paused; }
@@ -138,6 +147,20 @@ button { font: inherit; cursor: pointer; }
 }
 .sos:hover { box-shadow: 0 0 0 7px rgba(194,54,47,.3); }
 
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mode {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  border: 1px solid var(--scr-line); background: rgba(255,255,255,.04); color: var(--cream);
+  padding: 9px 11px; border-radius: 12px; transition: background .25s, border-color .25s, color .25s;
+}
+.mode .m-name { font-family: "Playfair Display", serif; font-size: 17px; line-height: 1.1; }
+.mode .m-sub { font-size: 11px; color: rgba(255,250,243,.6); }
+.mode:hover { border-color: rgba(208,178,142,.6); }
+.mode.on { background: var(--sand); border-color: var(--sand); color: var(--teal); }
+.mode.on .m-sub { color: rgba(12,68,68,.75); }
+.mode:focus-visible, .scr-scenes button:focus-visible, .chip:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+.mode-note { margin: -4px 0 0; font-family: "DM Mono", monospace; font-size: 11px; color: rgba(255,250,243,.5); min-height: 14px; }
+.mode-note.active { color: var(--sand); }
 .scr-scenes { display: flex; gap: 6px; flex-wrap: wrap; }
 .scr-scenes button {
   border: 1px solid var(--scr-line); background: rgba(255,255,255,.04); color: var(--cream);
@@ -243,5 +266,6 @@ button { font: inherit; cursor: pointer; }
   .log .pl { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fan-blades.on, .air path, .tvglow.on, .pulse, .sos-flash.on { animation: none; }
+  .fan-blades.on, .air path, .tvglow.on, .pulse, .sos-flash.on, .mist.on circle { animation: none; }
+  .mist.on circle { opacity: var(--mist-o, .4); }
 }
