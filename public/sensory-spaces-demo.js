@@ -1217,5 +1217,7 @@ Resident said: "${text.slice(0, 300)}"`;
   /* ---------------- boot ---------------- */
   selectPanel('living', false);
   setTod('night');
+  // On the one-screen desktop layout the message log has its own column, so show it.
+  if (window.matchMedia('(min-width: 1100px) and (min-height: 620px)').matches) document.getElementById('hoodDetails').open = true;
   log('in', 'home/system/health', { controller: 'online', modules: DEVICES.filter(d => d.type !== 'fixed').length, panels: Object.keys(PANELS).length });
 })();
