@@ -17,9 +17,11 @@
 // means an empty name rather than a missing row.
 // ============================================================================
 
-const nextPage =
-    new URLSearchParams(window.location.search).get("next") ||
-    "index.html";
+// ?next= comes from the address bar, so it is checked before it is ever used
+// as a destination (see safe-next.js).
+const nextPage = safeNextPage(
+    new URLSearchParams(window.location.search).get("next")
+);
 
 const detailsSection = document.getElementById("details-section");
 const otpSection = document.getElementById("otp-section");

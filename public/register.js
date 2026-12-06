@@ -14,8 +14,11 @@
 (async function () {
   const { session, profile } = await SC.ready;
 
-  const nextPage =
-    new URLSearchParams(window.location.search).get("next") || "index.html";
+  // ?next= comes from the address bar, so it is checked before it is ever used
+  // as a destination (see safe-next.js).
+  const nextPage = safeNextPage(
+    new URLSearchParams(window.location.search).get("next")
+  );
 
   const form = document.querySelector("#register-form");
   const nameField = document.querySelector("#full-name");
