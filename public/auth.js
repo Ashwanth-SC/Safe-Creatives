@@ -106,7 +106,9 @@ window.SC = (function () {
   // --------------------------------------------------------------------
 
   function currentPage() {
-    return window.location.pathname.split("/").pop() || "index.html";
+    const page = window.location.pathname.split("/").pop() || "index.html";
+    // Cloudflare Pages serves /login.html as /login, so add the extension back.
+    return page.includes(".") ? page : `${page}.html`;
   }
 
   function toLogin(nextPage) {

@@ -1,0 +1,10 @@
+# Cloudflare Pages response headers.
+#
+# Keep search engines off the *.pages.dev copies (including per-deploy preview
+# addresses) so they never compete with https://safecreatives.com. These rules
+# match only those hostnames; the real domain stays indexable.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
