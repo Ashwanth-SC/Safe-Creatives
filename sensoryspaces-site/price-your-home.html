@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Price your home · Sensory Spaces by Safe Creatives</title>
+  <meta name="description" content="Price your Sensory Spaces home in minutes: add your rooms and appliances, choose your software, see the full BOQ and price, and request a call back." />
+  <link rel="canonical" href="https://sensoryspaces.life/price-your-home" />
+  <meta property="og:title" content="Price your home · Sensory Spaces" />
+  <meta property="og:url" content="https://sensoryspaces.life/price-your-home" />
+  <meta property="og:image" content="https://sensoryspaces.life/ASSET/sensory-spaces/demo-floorplan.jpg" />
+  <meta name="theme-color" content="#082f2f" />
+  <link rel="icon" type="image/png" href="/assets/sc-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+</head>
+<body data-page="price">
+  <header id="site-head" class="site-head"></header>
+
+  <main>
+    <section class="page-hero" style="padding-bottom:24px">
+      <div class="wrap">
+        <p class="eyebrow">Price your home</p>
+        <h1>See exactly what your home costs.</h1>
+        <p class="lead">Add your rooms, then the appliances in each one, and choose your software. You'll see the full bill of quantities and price before you ask us to call you back. Nothing is payable until after our home consultation.</p>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:0">
+      <div class="wrap">
+        <ol class="stepper" id="stepper">
+          <li data-s="1"><i>1</i>Rooms</li>
+          <li data-s="2"><i>2</i>Appliances</li>
+          <li data-s="3"><i>3</i>Software</li>
+          <li data-s="4"><i>4</i>BOQ and price</li>
+          <li data-s="5"><i>5</i>Call back</li>
+        </ol>
+
+        <div class="cfg">
+          <div>
+            <!-- STEP 1: ROOMS -->
+            <div class="panel-step" data-step="1">
+              <div class="guide">
+                <b>Step 1 · Add your rooms</b>
+                <p>Add every room you want to automate. Each room gets its own wall panel, so each room is one package. Tap a room below, or type your own name.</p>
+              </div>
+              <div class="chips" id="roomChips"></div>
+              <form class="add-line" id="roomForm" autocomplete="off">
+                <input id="roomName" maxlength="40" placeholder="Or type a room name, e.g. Pooja room" aria-label="Room name" />
+                <button class="btn btn-sm" type="submit">Add room</button>
+              </form>
+              <div id="roomList" class="room-list"></div>
+              <div class="step-nav">
+                <span></span>
+                <button class="btn" data-go="2" id="toAppl">Next: add appliances</button>
+              </div>
+            </div>
+
+            <!-- STEP 2: APPLIANCES -->
+            <div class="panel-step" data-step="2" hidden>
+              <div class="guide">
+                <b>Step 2 · Add the appliances in each room</b>
+                <p>Pick a room, then add what's in it under the three kinds below. Tap a suggestion to add it, use + and − for how many, or type your own. Lights on the same switch today count as one.</p>
+              </div>
+              <div class="room-tabs" id="roomTabs" role="tablist" aria-label="Rooms"></div>
+              <div id="applEditor"></div>
+              <div class="step-nav">
+                <button class="btn btn-alt" data-go="1">Back to rooms</button>
+                <button class="btn" id="nextRoomBtn">Next room</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: SOFTWARE -->
+            <div class="panel-step" data-step="3" hidden>
+              <div class="guide">
+                <b>Step 3 · Choose your software</b>
+                <p>This sets how you control the whole home. Every home starts with local control; the App and AI plans add a subscription. You can change this at the consultation.</p>
+              </div>
+              <div id="swPick"></div>
+              <div class="step-nav">
+                <button class="btn btn-alt" data-go="2">Back</button>
+                <button class="btn" data-go="4">See BOQ and price</button>
+              </div>
+            </div>
+
+            <!-- STEP 4: BOQ -->
+            <div class="panel-step" data-step="4" hidden>
+              <div class="guide">
+                <b>Step 4 · Check your BOQ and price</b>
+                <p>This is everything your home needs, priced at our published rates. Use the back buttons to change anything. The final price is confirmed at the home consultation.</p>
+              </div>
+              <div class="review" id="boq"></div>
+              <div class="step-nav">
+                <button class="btn btn-alt" data-go="3">Back</button>
+                <button class="btn" data-go="5">Request a call back</button>
+              </div>
+            </div>
+
+            <!-- STEP 5: DETAILS -->
+            <div class="panel-step" data-step="5" hidden>
+              <div class="guide">
+                <b>Step 5 · Request a call back</b>
+                <p>Tell us how to reach you. We'll call to book a consultation at your home and send your BOQ with it.</p>
+              </div>
+              <form class="form card" id="details" novalidate>
+                <input type="text" name="botcheck" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+                <div class="row2">
+                  <div class="field"><label for="fName">Full name</label><input id="fName" name="name" autocomplete="name" required /><div class="err">Please enter your name.</div></div>
+                  <div class="field"><label for="fPhone">Mobile number</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" required /><div class="err">Please enter a 10-digit mobile number.</div></div>
+                </div>
+                <div class="field"><label for="fEmail">Email <small>(optional, for your BOQ)</small></label><input id="fEmail" name="email" type="email" autocomplete="email" /><div class="err">Please enter a valid email.</div></div>
+                <div class="field"><label for="fAddr">Home address</label><textarea id="fAddr" name="address" autocomplete="street-address" placeholder="Flat / house number, building, street, area" required></textarea><div class="err">Please enter your address.</div></div>
+                <div class="row2">
+                  <div class="field"><label for="fCity">City</label><input id="fCity" name="city" autocomplete="address-level2" value="Chennai" required /><div class="err">Please enter your city.</div></div>
+                  <div class="field"><label for="fPin">PIN code</label><input id="fPin" name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" required /><div class="err">Please enter a 6-digit PIN code.</div></div>
+                </div>
+                <div class="row2">
+                  <div class="field"><label for="fStage">Your home is</label>
+                    <select id="fStage" name="stage"><option>Lived in</option><option>Under interiors</option><option>Under construction</option></select>
+                  </div>
+                  <div class="field"><label for="fTime">Best time to call</label>
+                    <select id="fTime" name="callTime"><option>Any time</option><option>Morning (9–12)</option><option>Afternoon (12–4)</option><option>Evening (4–8)</option></select>
+                  </div>
+                </div>
+                <div class="field"><label for="fNotes">Anything we should know? <small>(optional)</small></label><textarea id="fNotes" name="notes" placeholder="Appliance brands, builder or apartment, access instructions…"></textarea></div>
+                <label class="check"><input type="checkbox" id="agree" /> <span>I'd like Sensory Spaces to call me about this home. My details are used only for this.</span></label>
+                <p class="form-err" id="sendErr" hidden></p>
+              </form>
+              <div class="step-nav">
+                <button class="btn btn-alt" data-go="4">Back</button>
+                <button class="btn" id="sendBtn" disabled>Request call back</button>
+              </div>
+            </div>
+
+            <!-- DONE -->
+            <div class="panel-step" data-step="6" hidden>
+              <div class="done-box">
+                <div class="ring"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+                <h2>Request received</h2>
+                <p class="lead" style="margin-inline:auto">Thank you. Your reference is <span class="ref" id="doneRef"></span>. We'll call you to book your home consultation, and nothing is payable before it.</p>
+                <p class="muted">Want to talk sooner? Call <a data-contact="phone" href="#"></a> or <a data-contact="wa" href="#" target="_blank" rel="noopener">WhatsApp us</a>.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="summary" id="summary">
+            <h3>Your estimate</h3>
+            <ul class="sum-lines" id="sumLines"></ul>
+            <div class="sum-total"><span>Total incl. GST</span><b id="sumTotal">₹0</b></div>
+            <div class="sum-pay">
+              <span>80% after your consultation · <b id="sumAdv">₹0</b></span>
+              <span>Balance at delivery · <b id="sumBal">₹0</b></span>
+            </div>
+            <p class="sum-sw" id="sumSw"></p>
+            <p class="fine">Your appliances themselves are not included. Confirmed at the home consultation.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="mbar" id="mbar" hidden><span>Total incl. GST <b id="mbarTotal">₹0</b></span><button type="button" class="btn btn-sm btn-light" id="mbarBtn">Details</button></div>
+
+  <footer id="site-foot" class="site-foot"></footer>
+  <script src="/assets/site.js"></script>
+  <script src="/assets/price-your-home.js"></script>
+</body>
+</html>

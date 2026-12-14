@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact · Sensory Spaces by Safe Creatives</title>
+  <meta name="description" content="Talk to Safe Creatives about Sensory Spaces. Call, WhatsApp or book a free consultation for your home in Chennai." />
+  <link rel="canonical" href="https://sensoryspaces.life/contact" />
+  <meta property="og:title" content="Contact Sensory Spaces" />
+  <meta property="og:url" content="https://sensoryspaces.life/contact" />
+  <meta property="og:image" content="https://sensoryspaces.life/ASSET/sensory-spaces/demo-floorplan.jpg" />
+  <meta name="theme-color" content="#082f2f" />
+  <link rel="icon" type="image/png" href="/assets/sc-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+</head>
+<body data-page="contact">
+  <header id="site-head" class="site-head"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Contact</p>
+        <h1>Talk to us first.</h1>
+        <p class="lead">Not sure what your rooms need? Book a free consultation. We'll go through your floor plan and appliances and tell you exactly what it costs.</p>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:12px">
+      <div class="wrap split" style="align-items:start">
+        <div class="reveal">
+          <form class="form card" id="consult" novalidate>
+            <h3>Book a free consultation</h3>
+            <div class="row2">
+              <div class="field"><label for="cName">Name</label><input id="cName" name="name" autocomplete="name" required /><div class="err">Please enter your name.</div></div>
+              <div class="field"><label for="cPhone">Mobile number</label><input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required /><div class="err">Please enter a 10-digit mobile number.</div></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="cArea">Area / PIN code</label><input id="cArea" name="area" autocomplete="postal-code" required /><div class="err">Please tell us where your home is.</div></div>
+              <div class="field"><label for="cRooms">Rooms to automate</label>
+                <select id="cRooms" name="rooms">
+                  <option>1 room</option><option>2 rooms</option><option selected>3 rooms</option><option>4 rooms</option><option>5+ rooms</option><option>Not sure yet</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label for="cHow">How should we meet?</label>
+              <select id="cHow" name="how"><option>Visit my home</option><option>Video call</option><option>Phone call</option></select>
+            </div>
+            <div class="field"><label for="cMsg">Anything else? <small>(optional)</small></label><textarea id="cMsg" name="msg" placeholder="Best time to call, your builder or apartment, what you'd like automated…"></textarea></div>
+            <button class="btn" type="submit">Request a consultation</button>
+            <p class="note" style="margin:0">This opens WhatsApp with your request filled in, so it reaches us straight away.</p>
+          </form>
+        </div>
+        <div class="reveal">
+          <ul class="contact-list">
+            <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><div><b>Call</b><a data-contact="phone" href="#"></a></div></li>
+            <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.5 2 2 3.5 4 4.5l1.2-1.2 2 1-.6 1.7c-3.2 0-6.6-3.4-6.6-6.6L10.7 8l1 2z"/></svg></span><div><b>WhatsApp</b><a data-contact="wa" href="#" target="_blank" rel="noopener">Message us</a></div></li>
+            <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><div><b>Email</b><a data-contact="email" href="#"></a></div></li>
+            <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><b>Safe Creatives</b><span class="muted">Chennai, Tamil Nadu · installing across Chennai</span></div></li>
+          </ul>
+          <div class="card" style="margin-top:28px">
+            <h3 style="font-size:20px">Already know what you need?</h3>
+            <p style="margin-bottom:16px">Add your rooms and appliances, see the full BOQ and price, and we’ll call you back.</p>
+            <a class="btn btn-sm" href="/price-your-home">Price your home</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-foot" class="site-foot"></footer>
+  <script src="/assets/site.js"></script>
+  <script>
+  (function () {
+    var f = document.getElementById('consult');
+    var RULES = {
+      name: function (v) { return v.length >= 2; },
+      phone: function (v) { return /^(\+?91[\s-]?)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, '')); },
+      area: function (v) { return v.length >= 3; },
+    };
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (k) { return (f.elements[k].value || '').trim(); };
+      var first = null;
+      Object.keys(RULES).forEach(function (k) {
+        var ok = RULES[k](v(k));
+        f.elements[k].closest('.field').classList.toggle('bad', !ok);
+        if (!ok && !first) first = f.elements[k];
+      });
+      if (first) { first.focus(); return; }
+      var msg = ['Sensory Spaces consultation request', '', v('name') + ' · ' + v('phone'), 'Area: ' + v('area'), 'Rooms: ' + v('rooms'), 'Meet by: ' + v('how')];
+      if (v('msg')) msg.push('Notes: ' + v('msg'));
+      window.open('https://wa.me/' + SS.CONTACT.wa + '?text=' + encodeURIComponent(msg.join('\n')), '_blank', 'noopener');
+      f.querySelector('button[type=submit]').textContent = 'Opened WhatsApp, press send there';
+    });
+  })();
+  </script>
+</body>
+</html>

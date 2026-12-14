@@ -39,11 +39,13 @@ function corsHeadersFor(req: Request): Record<string, string> {
     .filter(Boolean);
   const requestOrigin = req.headers.get("Origin") ?? "";
   // Always allowed: the local dev server, and the demo's public copy on
-  // Cloudflare Pages (its production address and per-deploy preview addresses).
+  // Cloudflare Pages (its production address, per-deploy preview addresses
+  // and the sensoryspaces.life custom domain).
   // Kept here rather than in SITE_ORIGIN, which the payment and email
   // functions share.
   const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin);
-  const isDemoHost = /^https:\/\/([a-z0-9-]+\.)?sensory-spaces-demo\.pages\.dev$/.test(requestOrigin);
+  const isDemoHost = /^https:\/\/([a-z0-9-]+\.)?sensory-spaces-demo\.pages\.dev$/.test(requestOrigin) ||
+    /^https:\/\/(www\.)?sensoryspaces\.life$/.test(requestOrigin);
   const allowOrigin = configured.includes("*")
     ? "*"
     : configured.includes(requestOrigin) || isLocal || isDemoHost

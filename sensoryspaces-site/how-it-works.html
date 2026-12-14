@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How it works · Sensory Spaces by Safe Creatives</title>
+  <meta name="description" content="How Sensory Spaces works: a wall panel in each room, a home controller that runs without internet, and modules that connect your existing lights, AC, TV, fans and curtains." />
+  <link rel="canonical" href="https://sensoryspaces.life/how-it-works" />
+  <meta property="og:title" content="How Sensory Spaces works" />
+  <meta property="og:description" content="A wall panel in each room, a home controller that runs without internet, and modules that connect the appliances you already have." />
+  <meta property="og:url" content="https://sensoryspaces.life/how-it-works" />
+  <meta property="og:image" content="https://sensoryspaces.life/ASSET/sensory-spaces/demo-floorplan.jpg" />
+  <meta name="theme-color" content="#082f2f" />
+  <link rel="icon" type="image/png" href="/assets/sc-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <style>
+    .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1.2fr; gap: 18px; align-items: stretch; }
+    .flow .col { background: var(--cream); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .flow .col.core { background: var(--teal); color: var(--cream); border-color: var(--teal); display: flex; flex-direction: column; justify-content: center; }
+    .flow .col.core h3 { color: var(--cream); }
+    .flow .col.core p { color: rgba(255,250,243,.8); margin: 0; font-size: 15px; }
+    .flow h4 { margin: 0 0 12px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--burg); }
+    .flow .col.core h4 { color: var(--sand); }
+    .flow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .flow li { display: flex; gap: 10px; align-items: baseline; font-size: 15px; }
+    .flow li b { font-weight: 600; white-space: nowrap; }
+    .flow li span { color: var(--muted); font-size: 14px; }
+    .flow .arrow { display: grid; place-items: center; color: var(--sand); }
+    @media (max-width: 960px) {
+      .flow { grid-template-columns: 1fr; }
+      .flow .arrow { transform: rotate(90deg); height: 28px; }
+    }
+    .excl { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 760px) { .excl { grid-template-columns: 1fr; } }
+    .excl ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: #3b4846; }
+  </style>
+</head>
+<body data-page="how">
+  <header id="site-head" class="site-head"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h1>A panel on the wall.<br />A brain inside your home.</h1>
+        <p class="lead">Sensory Spaces connects the appliances you already have to one panel per room. A home controller runs it all locally, so it is quick, private and keeps working when the internet doesn't.</p>
+      </div>
+    </section>
+
+    <!-- ============ SYSTEM ============ -->
+    <section class="sec" style="padding-top:20px">
+      <div class="wrap">
+        <div class="flow reveal">
+          <div class="col">
+            <h4>You</h4>
+            <ul>
+              <li><b>Wall panel</b><span>one per room</span></li>
+              <li><b>Voice</b><span>talk to the panel</span></li>
+              <li><b>Phone app</b><span>every room</span></li>
+              <li><b>Motion sensor</b><span>at the door</span></li>
+            </ul>
+          </div>
+          <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+          <div class="col core">
+            <h4>Home controller</h4>
+            <h3>Runs everything locally</h3>
+            <p>Modes, motion rules and voice run inside your home. No cloud needed for the room to respond.</p>
+          </div>
+          <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+          <div class="col">
+            <h4>Your appliances</h4>
+            <ul>
+              <li><b>Switch modules</b><span>lights, chandeliers, fans</span></li>
+              <li><b>IR blasters</b><span>AC, TV, remote fans</span></li>
+              <li><b>Wi-Fi link</b><span>curtains, smart bulbs</span></li>
+              <li><b>Check sensors</b><span>confirm each action</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DEVICE KINDS ============ -->
+    <section class="sec sec-cream">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">Three kinds of devices</p>
+          <h2>Everything in the room fits one of these.</h2>
+          <p class="lead">This is also how pricing works: count your devices of each kind, room by room.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card kind reveal">
+            <span class="tag">On/off</span>
+            <h3>On/off appliances</h3>
+            <p>Anything a normal switch turns on and off. A switch module behind the panel takes over from the switchboard.</p>
+            <p class="eg">Lights, chandeliers, spots, cove lights, fans without a remote</p>
+            <div class="price">4 included per room, then <b data-price="onoff">₹5,999</b> each</div>
+          </article>
+          <article class="card kind reveal">
+            <span class="tag">Remote</span>
+            <h3>Remote-controlled products</h3>
+            <p>Anything you run with an IR remote today. An IR blaster sends the same signals, so the panel can set the mode, temperature or channel.</p>
+            <p class="eg">AC, TV, fans with a remote</p>
+            <div class="price">2 included per room, then <b data-price="remote">₹9,999</b> each</div>
+          </article>
+          <article class="card kind reveal">
+            <span class="tag">Wi-Fi</span>
+            <h3>Wi-Fi products</h3>
+            <p>Smart products that already speak Wi-Fi join the panel directly, with their brightness, colour or position.</p>
+            <p class="eg">Motorised curtains, Wi-Fi bulbs and LED strips</p>
+            <div class="price"><b>Free</b> any number</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ROOM PACKAGE ============ -->
+    <section class="sec">
+      <div class="wrap split">
+        <div class="reveal">
+          <p class="eyebrow">The room package</p>
+          <h2>What every room gets.</h2>
+          <p class="lead">One package per room, <b data-price="pkg">₹59,999</b> plus GST. It covers a typical room on its own.</p>
+          <a class="btn" href="/pricing">Price your rooms</a>
+        </div>
+        <ul class="inc-list reveal">
+          <li><span class="n">1</span><div><b>Touch panel with voice and motion sensing</b><span>The screen on your wall, with a microphone and a motion sensor for the door.</span></div></li>
+          <li><span class="n">4</span><div><b>On/off switches</b><span>For four appliances such as lights or a chandelier.</span></div></li>
+          <li><span class="n">2</span><div><b>IR blasters</b><span>For two remote-controlled products, usually the AC and TV.</span></div></li>
+          <li><span class="n">✓</span><div><b>Software, modes and local control</b><span>Room modes and motion rules, set up with you. App and AI plans by subscription.</span></div></li>
+          <li><span class="n">✓</span><div><b>Installation and testing</b><span>All power, control and sensor wiring, tested and handed over.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ TIMELINE ============ -->
+    <section class="sec sec-dark">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">From order to handover</p>
+          <h2>Ready in 7 to 9 weeks.</h2>
+          <p class="lead">80% after the consultation, the balance at delivery. A subscription only for the App or AI plan.</p>
+        </div>
+        <ol class="steps reveal" style="--x:0">
+          <li><b style="color:var(--cream)">Consultation</b><p style="color:rgba(255,250,243,.75)">We visit your home and choose the products and software with you.</p><span class="when" style="color:var(--sand)">First</span></li>
+          <li><b style="color:var(--cream)">Software</b><p style="color:rgba(255,250,243,.75)">Screens, modes, motion rules and voice, agreed with you.</p><span class="when" style="color:var(--sand)">Weeks 1–2</span></li>
+          <li><b style="color:var(--cream)">Production and delivery</b><p style="color:rgba(255,250,243,.75)">Built in-house and delivered to your home.</p><span class="when" style="color:var(--sand)">Weeks 3–8</span></li>
+          <li><b style="color:var(--cream)">Installation</b><p style="color:rgba(255,250,243,.75)">Installed, tested and handed over.</p><span class="when" style="color:var(--sand)">1 week</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ INCLUDED / NOT ============ -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="excl">
+          <div class="card reveal">
+            <h3>Included</h3>
+            <ul>
+              <li>Panels, switch modules, IR blasters and sensors</li>
+              <li>Home controller and local-control software</li>
+              <li>Modes, motion rules and voice set up with you</li>
+              <li>Installation, testing and handover</li>
+              <li>Wi-Fi products integrated free, any number</li>
+            </ul>
+          </div>
+          <div class="card reveal">
+            <h3>Not included</h3>
+            <ul>
+              <li>Your appliances themselves (AC, TV, lights, curtains)</li>
+              <li>Civil, false-ceiling and painting work</li>
+              <li>Motorising manual doors or curtains</li>
+              <li>18% GST, shown separately on every price</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-tight" style="padding-bottom:84px">
+      <div class="wrap">
+        <div class="band reveal">
+          <div>
+            <h2>See it before you buy.</h2>
+            <p>Try the live demo, then price your own rooms.</p>
+          </div>
+          <div class="ctas">
+            <a class="btn btn-light" href="/demo">Live demo</a>
+            <a class="btn btn-ghost-light" href="/price-your-home">Price your home</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-foot" class="site-foot"></footer>
+  <script src="/assets/site.js"></script>
+</body>
+</html>
