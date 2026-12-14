@@ -20,6 +20,7 @@
   --shadow: 0 24px 50px -32px rgba(12, 68, 68, .55);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
@@ -358,6 +359,15 @@ h3 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; }
   .mbar b { font-family: var(--display); font-weight: 500; font-size: 20px; margin-left: 6px; }
   body[data-page="price"] .site-foot { padding-bottom: 90px; }
 }
+.rtab.add { border-style: dashed; border-color: var(--sand); color: var(--teal); }
+.rtab.add.on { background: var(--sand); border-color: var(--sand); color: var(--deep); }
+.chip.used { opacity: .55; }
+#roomEditor .room-top { background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; }
+.room-no { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: var(--cream); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+#roomEditor .room-name { font-size: 22px; }
+#roomEditor .step-nav { position: sticky; bottom: 0; background: linear-gradient(to top, var(--paper) 70%, rgba(246, 241, 232, 0)); padding: 18px 0 12px; margin-top: 8px; z-index: 5; }
+@media (max-width: 960px) { #roomEditor .step-nav { bottom: 58px; } }
+@media (max-width: 560px) { #roomEditor .step-nav .btn { flex: 1; padding: 11px 12px; font-size: 14px; } }
 .stepper li { cursor: default; }
 .stepper li.done { cursor: pointer; }
 

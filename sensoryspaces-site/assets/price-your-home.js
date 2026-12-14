@@ -1,5 +1,6 @@
 /* Sensory Spaces — "Price your home" builder.
- * Steps: 1 rooms → 2 appliances per room (3 kinds) → 3 software plan → 4 BOQ and price → 5 call-back request.
+ * Steps: 1 room by room (name a room, add its appliances in 3 kinds, then the next room; tabs jump back)
+ *        → 2 software plan → 3 BOQ and price → 4 call-back request.
  * The call-back posts to the sensory-callback edge function, which recomputes prices and emails the BOQ. */
 (function () {
   'use strict';
@@ -47,69 +48,81 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // ---------- step 1: rooms ----------
+  // ---------- step 1: room by room ----------
+  // One room at a time: name it, add everything in it, then add the next room.
+  // The tabs along the top let people jump back to any room they've already started.
+  let picking = !state.rooms.length;
+
   function uniqueName(base) {
     const names = state.rooms.map((r) => r.name.toLowerCase());
     if (!names.includes(base.toLowerCase())) return base;
     for (let i = 2; i < 20; i++) if (!names.includes((base + ' ' + i).toLowerCase())) return base + ' ' + i;
     return base;
   }
-  function addRoom(name) {
+  function startRoom(name) {
     name = String(name || '').trim().slice(0, 40);
     if (!name || state.rooms.length >= 12) return;
     state.rooms.push({ name: uniqueName(name), items: [] });
-    save(); renderRooms(); renderSummary();
+    state.active = state.rooms.length - 1;
+    picking = false;
+    save(); renderStep1(); renderSummary(); scrollToTop();
   }
-  function renderRooms() {
-    $('roomChips').innerHTML = ROOM_PRESETS.map((n) => `<button type="button" class="chip" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('');
-    $('roomChips').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => addRoom(b.dataset.n)));
-    const list = $('roomList');
-    if (!state.rooms.length) {
-      list.innerHTML = '<p class="empty">No rooms yet. Add your first room above.</p>';
-    } else {
-      list.innerHTML = state.rooms.map((r, i) => `
-        <div class="room-row">
-          <span class="rn">${i + 1}</span>
-          <input class="room-name" value="${esc(r.name)}" maxlength="40" aria-label="Room ${i + 1} name" data-i="${i}" />
-          <span class="muted rr-meta">${r.items.length ? r.items.reduce((s, x) => s + x.qty, 0) + ' appliances' : 'No appliances yet'}</span>
-          <button type="button" class="room-del" data-i="${i}">Remove</button>
-        </div>`).join('');
-      list.querySelectorAll('.room-name').forEach((inp) => inp.addEventListener('input', () => {
-        state.rooms[+inp.dataset.i].name = inp.value.trim().slice(0, 40) || 'Room'; save(); renderSummary();
-      }));
-      list.querySelectorAll('.room-del').forEach((b) => b.addEventListener('click', () => {
-        state.rooms.splice(+b.dataset.i, 1); state.active = 0; save(); renderRooms(); renderSummary();
-      }));
-    }
-    $('toAppl').disabled = !state.rooms.length;
-    $('roomChips').style.display = state.rooms.length >= 12 ? 'none' : '';
-  }
-  $('roomForm').addEventListener('submit', (e) => { e.preventDefault(); addRoom($('roomName').value); $('roomName').value = ''; });
+  function openRoom(i) { state.active = i; picking = false; renderStep1(); scrollToTop(); }
+  function scrollToTop() { $('roomTabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
-  // ---------- step 2: appliances ----------
   function addItem(r, cat, name) {
     name = String(name || '').trim().slice(0, 40);
     if (!name) return;
     const hit = r.items.find((i) => i.cat === cat && i.name.toLowerCase() === name.toLowerCase());
     if (hit) hit.qty = Math.min(20, hit.qty + 1);
     else if (r.items.length < 60) r.items.push({ cat, name, qty: 1 });
-    save(); renderAppl(); renderSummary();
+    save(); renderStep1(); renderSummary();
   }
-  function renderAppl() {
-    if (state.active >= state.rooms.length) state.active = 0;
-    $('roomTabs').innerHTML = state.rooms.map((r, i) =>
-      `<button type="button" role="tab" class="rtab${i === state.active ? ' on' : ''}" aria-selected="${i === state.active}" data-i="${i}">${esc(r.name)}<small>${r.items.reduce((s, x) => s + x.qty, 0)}</small></button>`).join('');
-    $('roomTabs').querySelectorAll('.rtab').forEach((b) => b.addEventListener('click', () => { state.active = +b.dataset.i; renderAppl(); }));
+
+  function renderTabs() {
+    const tabs = state.rooms.map((r, i) => {
+      const on = !picking && i === state.active;
+      return `<button type="button" role="tab" class="rtab${on ? ' on' : ''}" aria-selected="${on}" data-i="${i}">${esc(r.name)}<small>${r.items.reduce((s, x) => s + x.qty, 0)}</small></button>`;
+    }).join('');
+    const add = state.rooms.length && state.rooms.length < 12
+      ? `<button type="button" class="rtab add${picking ? ' on' : ''}" id="tabAdd">+ Add room</button>` : '';
+    $('roomTabs').innerHTML = tabs + add;
+    $('roomTabs').hidden = !state.rooms.length;
+    $('roomTabs').querySelectorAll('.rtab[data-i]').forEach((b) => b.addEventListener('click', () => openRoom(+b.dataset.i)));
+    const ta = $('tabAdd');
+    if (ta) ta.addEventListener('click', () => { picking = true; renderStep1(); });
+  }
+
+  function renderPicker() {
+    const first = !state.rooms.length;
+    $('guide1').innerHTML = first
+      ? '<b>Step 1 · Start with your first room</b><p>Pick the room you want to start with, or type its name. You\u2019ll add everything in it next, then move on to the next room. Each room gets its own wall panel.</p>'
+      : `<b>Which room is next?</b><p>Room ${state.rooms.length + 1}. Pick it below or type its name. You can go back to any room you\u2019ve done using the tabs above.</p>`;
+    const used = state.rooms.map((r) => r.name.toLowerCase());
+    $('roomChips').innerHTML = ROOM_PRESETS.map((n) => `<button type="button" class="chip${used.includes(n.toLowerCase()) ? ' used' : ''}" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('');
+    $('roomChips').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => startRoom(b.dataset.n)));
+    $('pickerNav').hidden = first;
+    $('roomPicker').hidden = false;
+    $('roomEditor').hidden = true;
+  }
+
+  function renderEditor() {
+    if (state.active >= state.rooms.length) state.active = state.rooms.length - 1;
     const r = state.rooms[state.active];
-    if (!r) { $('applEditor').innerHTML = ''; return; }
     const p = roomPrice(r);
+    $('guide1').innerHTML = `<b>Room ${state.active + 1} · Add everything in the ${esc(r.name)}</b><p>Go through the three kinds below. Tap a suggestion to add it, use + and \u2212 for how many, or type anything else. Lights on the same switch today count as one. When this room is done, add the next room.</p>`;
+    $('roomNo').textContent = state.active + 1;
+    $('roomTitle').value = r.name;
+    $('roomPicker').hidden = true;
+    $('roomEditor').hidden = false;
+
     $('applEditor').innerHTML = CATS.map((c) => {
       const items = r.items.map((it, idx) => ({ it, idx })).filter((x) => x.it.cat === c.key);
       const n = count(r, c.key);
       let status = '';
-      if (c.key === 'onoff') status = n <= PRICE.incOnOff ? `${n} of ${PRICE.incOnOff} included` : `${PRICE.incOnOff} included · ${p.xo} extra × ${inr(PRICE.onoff)}`;
-      if (c.key === 'remote') status = n <= PRICE.incRemote ? `${n} of ${PRICE.incRemote} included` : `${PRICE.incRemote} included · ${p.xr} extra × ${inr(PRICE.remote)}`;
-      if (c.key === 'wifi') status = n ? `${n} · free` : 'Free, any number';
+      if (c.key === 'onoff') status = n <= PRICE.incOnOff ? `${n} of ${PRICE.incOnOff} included` : `${PRICE.incOnOff} included \u00b7 ${p.xo} extra \u00d7 ${inr(PRICE.onoff)}`;
+      if (c.key === 'remote') status = n <= PRICE.incRemote ? `${n} of ${PRICE.incRemote} included` : `${PRICE.incRemote} included \u00b7 ${p.xr} extra \u00d7 ${inr(PRICE.remote)}`;
+      if (c.key === 'wifi') status = n ? `${n} \u00b7 free` : 'Free, any number';
       return `
       <div class="cat card" data-cat="${c.key}">
         <div class="cat-head"><h3>${c.label}</h3><span class="cat-status">${status}</span></div>
@@ -119,7 +132,7 @@
           <div class="item-row">
             <span>${esc(it.name)}</span>
             <div class="counter">
-              <button type="button" data-d="-1" data-idx="${idx}" aria-label="One fewer ${esc(it.name)}">−</button>
+              <button type="button" data-d="-1" data-idx="${idx}" aria-label="One fewer ${esc(it.name)}">\u2212</button>
               <output>${it.qty}</output>
               <button type="button" data-d="1" data-idx="${idx}" aria-label="One more ${esc(it.name)}"${it.qty >= 20 ? ' disabled' : ''}>+</button>
             </div>
@@ -135,22 +148,42 @@
         const it = r.items[+b.dataset.idx];
         it.qty += +b.dataset.d;
         if (it.qty <= 0) r.items.splice(+b.dataset.idx, 1);
-        save(); renderAppl(); renderSummary();
+        save(); renderStep1(); renderSummary();
       }));
       box.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); addItem(r, cat, e.target.querySelector('input').value); });
     });
-    const last = state.active >= state.rooms.length - 1;
-    $('nextRoomBtn').textContent = last ? 'Next: choose software' : 'Next room: ' + state.rooms[state.active + 1].name;
+    $('addNextRoom').hidden = state.rooms.length >= 12;
   }
-  $('nextRoomBtn').addEventListener('click', () => {
-    if (state.active < state.rooms.length - 1) { state.active++; renderAppl(); $('stepper').scrollIntoView({ behavior: 'smooth' }); }
-    else go(3);
+
+  function renderStep1() {
+    renderTabs();
+    if (picking || !state.rooms.length) renderPicker(); else renderEditor();
+  }
+
+  $('roomForm').addEventListener('submit', (e) => { e.preventDefault(); startRoom($('roomName').value); $('roomName').value = ''; });
+  $('cancelPick').addEventListener('click', () => { picking = false; renderStep1(); });
+  $('addNextRoom').addEventListener('click', () => { picking = true; renderStep1(); scrollToTop(); });
+  $('doneRooms').addEventListener('click', () => go(2));
+  $('roomTitle').addEventListener('input', () => {
+    const r = state.rooms[state.active];
+    if (!r) return;
+    r.name = $('roomTitle').value.trim().slice(0, 40) || 'Room';
+    save(); renderTabs(); renderSummary();
+  });
+  $('roomDel').addEventListener('click', () => {
+    const r = state.rooms[state.active];
+    if (!r) return;
+    if (r.items.length && !window.confirm(`Remove the ${r.name} and everything in it?`)) return;
+    state.rooms.splice(state.active, 1);
+    state.active = Math.max(0, state.active - 1);
+    picking = !state.rooms.length;
+    save(); renderStep1(); renderSummary();
   });
 
-  // ---------- step 3: software ----------
+  // ---------- step 2: software ----------
   window.SS.mountSoftware($('swPick'), (k) => { sw = k; renderSummary(); });
 
-  // ---------- step 4: BOQ ----------
+  // ---------- step 3: BOQ ----------
   function renderBoq() {
     const t = totals(), plan = swByKey(sw);
     let rows = '';
@@ -202,8 +235,8 @@
   const steps = document.querySelectorAll('.panel-step');
   function go(n, quiet) {
     if (n >= 2 && !state.rooms.length) n = 1;
-    if (n === 2) renderAppl();
-    if (n === 4) renderBoq();
+    if (n === 1) renderStep1();
+    if (n === 3) renderBoq();
     step = n;
     steps.forEach((s) => { s.hidden = +s.dataset.step !== n; });
     document.querySelectorAll('#stepper li').forEach((li) => {
@@ -211,14 +244,14 @@
       li.classList.toggle('on', s === n);
       li.classList.toggle('done', s < n);
     });
-    $('mbar').hidden = n === 6;
+    $('mbar').hidden = n === 5;
     if (!quiet) $('stepper').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); go(+b.dataset.go); }));
   // Let people jump back to steps they've already been through.
-  document.querySelectorAll('#stepper li').forEach((li) => li.addEventListener('click', () => { if (+li.dataset.s < step && step !== 6) go(+li.dataset.s); }));
+  document.querySelectorAll('#stepper li').forEach((li) => li.addEventListener('click', () => { if (+li.dataset.s < step && step !== 5) go(+li.dataset.s); }));
 
-  // ---------- step 5: call back ----------
+  // ---------- step 4: call back ----------
   const form = $('details');
   try {
     const saved = JSON.parse(localStorage.getItem('ss_contact') || '{}');
@@ -258,7 +291,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong.');
       $('doneRef').textContent = data.ref;
-      go(6);
+      go(5);
     } catch (e) {
       err.innerHTML = esc(e.message) + ' You can also call <a href="tel:' + window.SS.CONTACT.tel + '">' + window.SS.CONTACT.phone + '</a>.';
       err.hidden = false;
@@ -267,7 +300,6 @@
   });
 
   // ---------- start ----------
-  renderRooms();
   renderSummary();
   go(1, true);
 })();
